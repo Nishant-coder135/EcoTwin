@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Accidental npm installations outside frontend
+/package.json
+/package-lock.json
+/backend/package.json
+/backend/package-lock.json
+
+# Frontend build
+/frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Simulation outputs
+simulation/output/
+
+# Model checkpoints
+models/checkpoints/
+*.pt
+*.pth
+*.onnx
