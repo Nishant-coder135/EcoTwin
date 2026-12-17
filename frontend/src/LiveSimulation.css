@@ -1,0 +1,281 @@
+
+.live-simulation {
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid #263449;
+  border-radius: 16px;
+  background: #111c2e;
+  color: #e5edf7;
+}
+
+.live-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.live-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-title svg {
+  color: #38bdf8;
+}
+
+.live-title h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.live-header p {
+  margin: 8px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.live-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.live-status.running span {
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.live-status.error span {
+  background: #ef4444;
+}
+
+.live-controls {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.live-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.live-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.live-start {
+  background: #0ea5e9;
+  color: white;
+}
+
+.live-stop {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.live-error {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #451a1a;
+  color: #fecaca;
+  font-size: 13px;
+}
+
+.live-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.live-metric {
+  padding: 18px;
+  border: 1px solid #29384d;
+  border-radius: 12px;
+  background: #172438;
+  min-width: 0;
+}
+
+.live-metric-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.live-metric-heading svg {
+  color: #38bdf8;
+}
+
+.live-metric-value {
+  margin-top: 14px;
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.live-metric-value small {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.live-simulation-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 18px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.live-simulation-info strong {
+  color: #e2e8f0;
+}
+
+.live-data-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+}
+
+.live-data-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #29384d;
+  border-radius: 12px;
+  background: #172438;
+}
+
+.live-data-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.live-data-panel h3 svg {
+  color: #38bdf8;
+}
+
+.live-table-wrapper {
+  overflow-x: auto;
+}
+
+.live-data-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.live-data-panel th,
+.live-data-panel td {
+  padding: 11px 8px;
+  text-align: left;
+  border-bottom: 1px solid #29384d;
+}
+
+.live-data-panel th {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.live-empty,
+.live-note {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.live-signal-list {
+  display: grid;
+  gap: 10px;
+}
+
+.live-signal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #1e2e43;
+  font-size: 12px;
+}
+
+.live-signal strong {
+  color: #4ade80;
+  overflow-wrap: anywhere;
+}
+
+.live-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.live-footer svg {
+  color: #38bdf8;
+}
+
+@media (max-width: 900px) {
+  .live-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .live-data-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .live-simulation {
+    padding: 16px;
+  }
+
+  .live-header {
+    flex-direction: column;
+  }
+
+  .live-controls {
+    flex-wrap: wrap;
+  }
+
+  .live-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .live-metric {
+    padding: 12px;
+  }
+
+  .live-metric-value {
+    font-size: 19px;
+  }
+}

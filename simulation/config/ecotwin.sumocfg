@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="../network/ecotwin.net.xml"/>
+        <route-files value="../routes/ecotwin.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="600"/>
+        <step-length value="1"/>
+    </time>
+    <output>
+        <tripinfo-output value="../outputs/tripinfo.xml"/>
+        <emission-output value="../outputs/emissions.xml"/>
+    </output>
+</configuration>

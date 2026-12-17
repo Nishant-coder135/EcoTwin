@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-17T22:53:09.309712+05:30 by Eclipse SUMO sumo 1.29.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="C:\Users\hp\OneDrive\Desktop\EcoTwin\simulation\config\../network/ecotwin_tls_test.net.xml"/>
+        <route-files value="C:\Users\hp\OneDrive\Desktop\EcoTwin\simulation\config\../routes/ecotwin_tls_test.rou.xml"/>
+    </input>
+
+    <output>
+        <emission-output value="C:\Users\hp\OneDrive\Desktop\EcoTwin\simulation\config\../outputs/emissions_tls.xml"/>
+        <tripinfo-output value="C:\Users\hp\OneDrive\Desktop\EcoTwin\simulation\config\../outputs/tripinfo_tls.xml"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="600"/>
+        <step-length value="1"/>
+    </time>
+
+    <report>
+        <no-step-log value="true"/>
+    </report>
+
+    <emissions>
+        <device.emissions.probability value="1"/>
+    </emissions>
+
+    <traci_server>
+        <remote-port value="60581"/>
+    </traci_server>
+
+</sumoConfiguration>
+-->
+
+<tripinfos xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tripinfo_file.xsd">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, Leaf, Car, Radio } from "lucide-react";
 import "./App.css";
+import LiveSimulation from "./LiveSimulation";
 
 function App() {
   const [summary, setSummary] = useState(null);
@@ -104,6 +105,7 @@ function App() {
           SUMO integration is planned for the next development milestone.
         </span>
       </section>
+      <LiveSimulation />
     </main>
   );
 }
