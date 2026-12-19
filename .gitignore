@@ -33,3 +33,5 @@ models/checkpoints/
 *.pt
 *.pth
 *.onnx
+# EcoTwin RL training checkpoints
+/checkpoints/

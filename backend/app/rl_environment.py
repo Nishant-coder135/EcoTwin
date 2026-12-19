@@ -77,6 +77,35 @@ class EcoTwinEnv(gym.Env):
         self.total_co2_grams = 0.0
         self.elapsed_steps = 0
         self.current_green = 0
+        self.entered_vehicle_ids = set()
+        self.completed_vehicles = 0
+        self.stopped_vehicle_seconds = 0.0
+        self.vehicle_seconds = 0.0
+        self.speed_distance = 0.0
+
+    def _record_traffic_metrics(self):
+        """Accumulate vehicle-level traffic metrics for one SUMO step."""
+
+        delta_seconds = self.connection.simulation.getDeltaT()
+
+        departed_ids = self.connection.simulation.getDepartedIDList()
+        arrived_ids = self.connection.simulation.getArrivedIDList()
+
+        self.entered_vehicle_ids.update(departed_ids)
+        self.completed_vehicles += len(arrived_ids)
+
+        vehicle_ids = self.connection.vehicle.getIDList()
+
+        speeds = [
+            self.connection.vehicle.getSpeed(vehicle_id)
+            for vehicle_id in vehicle_ids
+        ]
+
+        stopped_count = sum(speed < 0.1 for speed in speeds)
+
+        self.vehicle_seconds += len(vehicle_ids) * delta_seconds
+        self.stopped_vehicle_seconds += stopped_count * delta_seconds
+        self.speed_distance += sum(speeds) * delta_seconds
 
     def _install_rl_program(self):
         """Replace the actuated program with a static RL-controlled program."""
@@ -140,6 +169,7 @@ class EcoTwinEnv(gym.Env):
         for _ in range(transition_steps):
             self.connection.simulationStep()
             self.elapsed_steps += 1
+            self._record_traffic_metrics()
 
             for vehicle_id in self.connection.vehicle.getIDList():
                 co2_rate_mg_s = (
@@ -226,6 +256,11 @@ class EcoTwinEnv(gym.Env):
         self.elapsed_steps = 0
         self._last_step_co2 = 0.0
         self._transition_co2_grams = 0.0
+        self.entered_vehicle_ids = set()
+        self.completed_vehicles = 0
+        self.stopped_vehicle_seconds = 0.0
+        self.vehicle_seconds = 0.0
+        self.speed_distance = 0.0
 
         self.connection_label = f"ecotwin_rl_{uuid.uuid4().hex[:8]}"
 
@@ -237,6 +272,9 @@ class EcoTwinEnv(gym.Env):
             "--device.emissions.probability", "1",
             "--no-step-log", "true",
         ]
+
+        if seed is not None:
+            command.extend(["--seed", str(int(seed))])
 
         traci.start(
             command,
@@ -272,7 +310,9 @@ class EcoTwinEnv(gym.Env):
             raise ValueError(f"Invalid action: {action}")
 
         target_green = int(action)
-
+        # Capture cumulative metrics before this decision interval.
+        vehicle_seconds_before = self.vehicle_seconds
+        stopped_seconds_before = self.stopped_vehicle_seconds
         self._switch_green(target_green)
 
         step_co2_grams = self._transition_co2_grams
@@ -285,6 +325,7 @@ class EcoTwinEnv(gym.Env):
         for _ in range(remaining_steps):
             self.connection.simulationStep()
             self.elapsed_steps += 1
+            self._record_traffic_metrics()
 
             for vehicle_id in self.connection.vehicle.getIDList():
                 co2_rate_mg_s = (
@@ -318,13 +359,49 @@ class EcoTwinEnv(gym.Env):
             if waiting_times else 0.0
         )
 
-        normalized_wait = min(mean_wait / 600.0, 1.0)
-        normalized_co2 = min(step_co2_grams / 1000.0, 1.0)
+                # Calculate metrics accumulated during this decision interval.
+        interval_vehicle_seconds = (
+            self.vehicle_seconds - vehicle_seconds_before
+        )
+
+        interval_stopped_seconds = (
+            self.stopped_vehicle_seconds - stopped_seconds_before
+        )
+
+        # Fraction of observed vehicle time spent stopped.
+        congestion_ratio = (
+            interval_stopped_seconds / interval_vehicle_seconds
+            if interval_vehicle_seconds > 0
+            else 0.0
+        )
+
+        # CO2 emitted per observed vehicle-second.
+        co2_intensity = (
+            step_co2_grams / interval_vehicle_seconds
+            if interval_vehicle_seconds > 0
+            else 0.0
+        )
+
+        # Initial normalization reference: 2 grams per vehicle-second.
+        co2_reference_intensity = 3.0
+
+        normalized_congestion = min(
+            max(congestion_ratio, 0.0),
+            1.0,
+        )
+
+        normalized_co2 = min(
+            max(co2_intensity / co2_reference_intensity, 0.0),
+            1.0,
+        )
 
         weight_total = self.wait_weight + self.co2_weight
 
+        if weight_total <= 0:
+            raise ValueError("Reward weights must have a positive sum.")
+
         reward = -(
-            self.wait_weight * normalized_wait
+            self.wait_weight * normalized_congestion
             + self.co2_weight * normalized_co2
         ) / weight_total
 
@@ -342,9 +419,26 @@ class EcoTwinEnv(gym.Env):
             "step_co2_grams": step_co2_grams,
             "total_co2_grams": self.total_co2_grams,
             "active_green_group": self.current_green,
-            "traffic_light_phase": self.connection.trafficlight.getPhase(
-                self.tls_id
+            "traffic_light_phase": self.connection.trafficlight.getPhase(self.tls_id),
+            "entered_vehicles": len(self.entered_vehicle_ids),
+            "completed_vehicles": self.completed_vehicles,
+            "total_vehicle_distance_m": self.speed_distance,
+            "stopped_vehicle_seconds": self.stopped_vehicle_seconds,
+            "average_stopped_seconds_per_vehicle": (
+                self.stopped_vehicle_seconds
+                / len(self.entered_vehicle_ids)
+                if self.entered_vehicle_ids else 0.0
             ),
+            "average_speed_mps": (
+                self.speed_distance / self.vehicle_seconds
+                if self.vehicle_seconds > 0 else 0.0
+            ),
+            "interval_vehicle_seconds": interval_vehicle_seconds,
+            "interval_stopped_vehicle_seconds": interval_stopped_seconds,
+            "congestion_ratio": congestion_ratio,
+            "co2_intensity_g_per_vehicle_second": co2_intensity,
+            "normalized_congestion": normalized_congestion,
+            "normalized_co2": normalized_co2,
         }
 
         return observation, float(reward), terminated, truncated, info
