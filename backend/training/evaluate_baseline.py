@@ -72,6 +72,15 @@ def evaluate_episode(episode_number, seed):
             "decisions": decisions,
             "total_reward": total_reward,
             "total_co2_grams": info["total_co2_grams"],
+            "total_vehicle_distance_km": (
+                info["total_vehicle_distance_m"] / 1000.0
+            ),
+            "co2_grams_per_vehicle_km": (
+                info["total_co2_grams"]
+                / (info["total_vehicle_distance_m"] / 1000.0)
+                if info["total_vehicle_distance_m"] > 0
+                else 0.0
+            ),
             "entered_vehicles": info["entered_vehicles"],
             "completed_vehicles": info["completed_vehicles"],
             "stopped_vehicle_seconds": info["stopped_vehicle_seconds"],
@@ -88,6 +97,8 @@ def evaluate_episode(episode_number, seed):
 def print_summary(results):
     metric_keys = [
         "total_co2_grams",
+        "total_vehicle_distance_km",
+        "co2_grams_per_vehicle_km",
         "entered_vehicles",
         "completed_vehicles",
         "stopped_vehicle_seconds",
@@ -102,6 +113,17 @@ def print_summary(results):
         mean_value = sum(r[key] for r in results) / len(results)
         print(f"Mean {key}: {mean_value:.4f}")
 
+
+    total_co2 = sum(r["total_co2_grams"] for r in results)
+    total_distance = sum(
+        r["total_vehicle_distance_km"] for r in results
+    )
+
+    pooled_intensity = (
+        total_co2 / total_distance if total_distance > 0 else 0.0
+    )
+
+    print(f"Pooled CO2 intensity: {pooled_intensity:.4f} g/km")
 
 def main():
     results = []
@@ -122,4 +144,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
 
