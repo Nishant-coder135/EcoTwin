@@ -1,6 +1,7 @@
 ﻿
 from pathlib import Path
 import sys
+import os
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_ROOT))
@@ -18,6 +19,7 @@ PROJECT_ROOT = BACKEND_ROOT.parent
 CHECKPOINT_PATH = PROJECT_ROOT / "checkpoints" / "ppo_ecotwin_v2"
 
 ENV_CONFIG = {
+    "config_path": Path(os.environ.get("ECOTWIN_SUMO_CONFIG", str(BACKEND_ROOT.parent / "simulation" / "config" / "ecotwin_tls.sumocfg"))),
     "decision_interval": 5,
     "max_simulation_steps": 600,
     "wait_weight": 0.5,

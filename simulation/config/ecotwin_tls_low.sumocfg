@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<configuration>
+    <input>
+        <net-file value="../network/ecotwin_tls_test.net.xml" />
+        <route-files value="../routes/ecotwin_tls_low.rou.xml" />
+    </input>
+    <time>
+        <begin value="0" />
+        <end value="600" />
+        <step-length value="1" />
+    </time>
+    <output>
+        <tripinfo-output value="../outputs/tripinfo_low_600.xml" />
+        <emission-output value="../outputs/emissions_low_600.xml" />
+    </output>
+</configuration>
