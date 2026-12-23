@@ -1,9 +1,10 @@
-
+import asyncio
 from threading import Lock
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
 from .sumo_controller import SUMOController
+
 
 router = APIRouter(prefix="/api/simulation", tags=["Simulation"])
 
@@ -30,12 +31,16 @@ def start_simulation():
 
             return {
                 "status": "running",
-                "message": "SUMO simulation started.",
+                "message": "PPO-controlled SUMO simulation started.",
                 "data": snapshot,
             }
+
         except Exception as exc:
             controller.close()
-            raise HTTPException(status_code=500, detail=str(exc))
+            raise HTTPException(
+                status_code=500,
+                detail=str(exc)
+            )
 
 
 @router.post("/step")
@@ -49,8 +54,12 @@ def advance_simulation():
 
         try:
             return _controller.step()
+
         except Exception as exc:
-            raise HTTPException(status_code=500, detail=str(exc))
+            raise HTTPException(
+                status_code=500,
+                detail=str(exc)
+            )
 
 
 @router.get("/status")
@@ -86,12 +95,8 @@ def stop_simulation():
 
         return {
             "status": "stopped",
-            "message": "SUMO simulation stopped successfully.",
+            "message": "PPO-controlled simulation stopped successfully.",
         }
-
-
-import asyncio
-from fastapi import WebSocket, WebSocketDisconnect
 
 
 @router.websocket("/ws/live")
@@ -104,7 +109,7 @@ async def live_simulation_stream(websocket: WebSocket):
         if _controller is None:
             await websocket.send_json({
                 "type": "error",
-                "message": "Start the SUMO simulation before connecting."
+                "message": "Start the simulation before connecting."
             })
             await websocket.close(code=1008)
             return
@@ -115,17 +120,27 @@ async def live_simulation_stream(websocket: WebSocket):
                 if _controller is None:
                     snapshot = None
                     error = None
+                    finished = False
                 else:
                     try:
                         snapshot = _controller.step()
                         error = None
+                        finished = snapshot["finished"]
+
+                        if finished:
+                            _controller.close()
+                            _controller = None
+
                     except Exception as exc:
                         error = str(exc)
+
                         try:
                             _controller.close()
                         finally:
                             _controller = None
+
                         snapshot = None
+                        finished = False
 
             if snapshot is None:
                 if error:
@@ -138,6 +153,7 @@ async def live_simulation_stream(websocket: WebSocket):
                         "type": "simulation_stopped",
                         "message": "Simulation has stopped."
                     })
+
                 break
 
             await websocket.send_json({
@@ -145,10 +161,18 @@ async def live_simulation_stream(websocket: WebSocket):
                 "data": snapshot
             })
 
+            if finished:
+                await websocket.send_json({
+                    "type": "simulation_stopped",
+                    "message": "The 600-second PPO simulation has completed."
+                })
+                break
+
             await asyncio.sleep(1)
 
     except WebSocketDisconnect:
         pass
+
     finally:
         if websocket.client_state.name == "CONNECTED":
             await websocket.close()

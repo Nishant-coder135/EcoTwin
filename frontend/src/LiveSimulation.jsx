@@ -196,15 +196,48 @@ export default function LiveSimulation() {
       <div className="live-simulation-info">
         <span>
           Simulation time:{" "}
-          <strong>{data ? `${data.simulation_time.toFixed(0)} s` : "--"}</strong>
+          <strong>
+            {data ? `${data.simulation_time.toFixed(0)} s` : "--"}
+          </strong>
         </span>
+
         <span>
           Vehicles tracked:{" "}
           <strong>{data?.vehicles?.length ?? 0}</strong>
         </span>
+
         <span>
           Traffic lights:{" "}
           <strong>{data?.traffic_lights?.length ?? 0}</strong>
+        </span>
+
+        <span>
+          RL model:{" "}
+          <strong>{data?.rl_model ?? "Not loaded"}</strong>
+        </span>
+
+        <span>
+          PPO action:{" "}
+          <strong>{data?.rl_action_label ?? "--"}</strong>
+        </span>
+
+        <span>
+          PPO decisions:{" "}
+          <strong>{data?.rl_decision_count ?? 0}</strong>
+        </span>
+
+        <span>
+          Latest reward:{" "}
+          <strong>
+            {data ? data.rl_reward.toFixed(4) : "--"}
+          </strong>
+        </span>
+
+        <span>
+          Congestion ratio:{" "}
+          <strong>
+            {data ? `${(data.congestion_ratio * 100).toFixed(1)}%` : "--"}
+          </strong>
         </span>
       </div>
 
@@ -264,11 +297,14 @@ export default function LiveSimulation() {
       </div>
 
       <div className="live-footer">
-        <Radio size={15} />
-        {running
-          ? "Receiving live SUMO simulation updates"
-          : "Start the simulation to receive live data"}
-      </div>
+      <Radio size={15} />
+
+      {running
+        ? "PPO v2 is actively controlling traffic light B1 and streaming SUMO metrics."
+        : status === "stopped" && data?.finished
+          ? "PPO v2 simulation completed successfully."
+          : "Start the simulation to activate PPO v2 and receive live data."}
+    </div>
     </section>
   );
 }
